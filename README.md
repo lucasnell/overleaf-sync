@@ -36,11 +36,15 @@ my-manuscript/
 
 ## Starting a new manuscript
 
-1. **Copy this folder** to a new project and make it a git repository:
-   ```
-   cp -R overleaf-sync my-manuscript && cd my-manuscript
-   git init -b main
-   ```
+1. **Make your own copy** of this template:
+   - **On GitHub:** click **Use this template → Create a new repository**, or run
+     ```
+     gh repo create my-manuscript --template lucasnell/overleaf-sync --private --clone
+     cd my-manuscript
+     ```
+   - **Without GitHub:** download or clone this repository, delete its `.git/` folder, and run `git init -b main`.
+
+   Then delete this README's template-specific parts, or replace it with your manuscript's own README. `LICENSE` covers the template files; your manuscript text is yours to license as you choose.
 2. **Create a blank Overleaf project** (New Project → Blank Project) and leave its `main.tex` untouched. Copy the 24-character ID from the project URL, `https://www.overleaf.com/project/<ID>`, into `OVERLEAF_PROJECT_ID` in `overleaf-sync.conf`. The ID is not a secret, so it is fine to commit.
 3. **Create an Overleaf Git token** under Overleaf → Account Settings → Git Integration. One token works for all of your projects.
 4. **Store the token**, once per machine:
@@ -58,10 +62,9 @@ my-manuscript/
    `--init` refuses to run unless the Overleaf project is blank (empty, or only Overleaf's default `main.tex`). It replaces that default `main.tex` with yours.
 6. **Commit and push to GitHub** as usual:
    ```
-   git add -A && git commit -m "Start manuscript"
-   gh repo create my-manuscript --private --source=. --push
+   git add -A && git commit -m "Start manuscript" && git push
    ```
-   With plain git instead, add a remote and push.
+   If you used the "without GitHub" route, first create a repository and add it as a remote, e.g. `gh repo create my-manuscript --private --source=. --push`.
 
 ## Adopting an existing Overleaf project
 
@@ -159,6 +162,10 @@ Add to the project's `CLAUDE.md`:
 - `tex/figures/` is git-ignored and goes one-way to Overleaf; figure code in `code/` writes there.
 - Never print, log, or store the Overleaf token. Never commit `.overleaf/` or `.overleaf-sync/`.
 ```
+
+## License
+
+MIT (see `LICENSE`). The design is adapted from showyourwork, which is also MIT-licensed; no showyourwork code is included.
 
 ## How it works, and where it came from
 
