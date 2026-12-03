@@ -1,0 +1,24 @@
+# LaTeX build products (local builds go to build/)
+build/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# Overleaf sync (overleaf-sync.sh): throwaway clone and local sync state
+.overleaf/
+.overleaf-sync/
+
+# Figures go to Overleaf only, never to GitHub; regenerate them from code/
+tex/figures/*
+!tex/figures/.gitkeep
+
+# OS
+.DS_Store

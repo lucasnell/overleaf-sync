@@ -1,0 +1,30 @@
+% Main manuscript. Named main.tex so Overleaf picks it as the main document.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}   % figure files: made by code/, synced to Overleaf only
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Title}
+\author{Author}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Text with a citation \citep{example-delete-me}.
+
+% Example figure: save the file as tex/figures/fig1.pdf, then sync.
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{fig1}
+%   \caption{Caption.}
+%   \label{fig:fig1}
+% \end{figure}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
