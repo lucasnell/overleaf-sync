@@ -17,6 +17,9 @@
 #   * Figures (tex/figures/): ONE-WAY, here -> Overleaf. They are git-ignored
 #     in this repo, so they never reach GitHub. Anything uploaded directly into
 #     figures/ on Overleaf is reported, and never pulled back.
+#   * Paths matching SYNC_IGNORE (glob patterns, relative to the project root)
+#     are skipped entirely in both directions, e.g. a large bibliography that
+#     Overleaf links from elsewhere.
 #
 # Design follows showyourwork's Overleaf bridge (src/showyourwork/overleaf.py,
 # commit e950ddc, 2026-07-28): the two repos have unrelated histories and sync
@@ -111,6 +114,11 @@ git_quiet "${NET[@]}" -C "$CACHE" pull "$URL" "$BRANCH" || die "Could not fetch 
 mkdir -p "$BASE"
 
 # ---- Helpers ------------------------------------------------------------------
+is_ignored() { # paths matching SYNC_IGNORE (overleaf-sync.conf) are never synced
+  local f="$1" pat
+  for pat in ${SYNC_IGNORE:-}; do case "$f" in $pat) return 0 ;; esac; done
+  return 1
+}
 is_text() {
   local f="$1" ext
   for ext in $TEXT_EXTENSIONS; do case "$f" in *."$ext") return 0 ;; esac; done
@@ -151,6 +159,7 @@ ALL_TEXT="$( { list_files "$LOCAL"; list_files "$CACHE"; list_files "$BASE"; } \
              | grep -v "^$FIGURE_DIR/" | LC_ALL=C sort -u || true)"
 while IFS= read -r f; do
   [ -n "$f" ] || continue
+  is_ignored "$f" && continue
   is_text "$f" || continue
   [ "$INIT" -eq 1 ] && [ "$f" = "main.tex" ] && [ ! -f "$LOCAL/$f" ] && continue
   l="$(h "$LOCAL/$f")"; r="$(h "$CACHE/$f")"; b="$(h "$BASE/$f")"
@@ -211,6 +220,7 @@ done <<< "$ALL_TEXT"
 if [ -d "$LOCAL/$FIGURE_DIR" ]; then
   while IFS= read -r f; do
     [ -n "$f" ] || continue
+    is_ignored "$FIGURE_DIR/$f" && continue
     if [ "$(h "$LOCAL/$FIGURE_DIR/$f")" != "$(h "$CACHE/$FIGURE_DIR/$f")" ]; then
       say "  send figure:        $FIGURE_DIR/$f"
       [ "$DRY" -eq 1 ] || put "$LOCAL/$FIGURE_DIR/$f" "$CACHE/$FIGURE_DIR/$f"
@@ -221,6 +231,7 @@ fi
 if [ -d "$CACHE/$FIGURE_DIR" ]; then
   while IFS= read -r f; do
     [ -n "$f" ] || continue
+    is_ignored "$FIGURE_DIR/$f" && continue
     [ -f "$LOCAL/$FIGURE_DIR/$f" ] || warn "On Overleaf only (not pulled; delete it there or add it to $LOCAL_DIR/$FIGURE_DIR/): $FIGURE_DIR/$f"
   done <<< "$(list_files "$CACHE/$FIGURE_DIR")"
 fi
@@ -229,6 +240,7 @@ fi
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in "$FIGURE_DIR"/*) continue ;; esac
+  is_ignored "$f" && continue
   is_text "$f" && continue
   [ "$INIT" -eq 1 ] && [ "$f" = "main.tex" ] && continue
   warn "Not synced (file type not in TEXT_EXTENSIONS): $f"

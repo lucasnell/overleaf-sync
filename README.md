@@ -24,6 +24,7 @@ my-manuscript/
 | Text files in `tex/` (types in `TEXT_EXTENSIONS`) | Locally or on Overleaf | yes | yes |
 | `tex/figures/*` | Locally only (made by `code/`) | **no** | yes |
 | Other files created on Overleaf (e.g. `.txt`, images outside `figures/`) | — | no | yes; reported, not synced |
+| Paths listed in `SYNC_IGNORE` (config) | Either side, independently | your choice | your choice; never synced, never reported |
 
 ## Requirements
 
@@ -92,6 +93,16 @@ Figures already on Overleaf are **not** pulled. The script lists them as "On Ove
 - **Figures:** have your code write into `tex/figures/` (see `code/make_figure_example.R`), then sync. Refer to them by file name in LaTeX (`\includegraphics{fig1}`), since `\graphicspath{{figures/}}` is set in `main.tex`. Don't upload figures directly on Overleaf: they will be reported and never pulled back, and a local file with the same name overwrites them.
 - **Renaming or deleting files** works on either side. On the next sync, a rename shows up as one delete and one new file. When moving files to GitHub, `git add -A` records it as a rename.
 - **Local build:** `./build.sh` compiles `tex/main.tex` into `build/main.pdf`. Change `MAIN` in the script if the main file has another name.
+
+## Ignoring files
+
+`SYNC_IGNORE` in `overleaf-sync.conf` takes space-separated glob patterns, relative to `tex/` and to the Overleaf root. Matching files are skipped in both directions and never reported. A typical use is a large bibliography that Overleaf links from elsewhere, such as a Better BibTeX export on Google Drive or Overleaf's own Zotero link. It stays out of the repo, and Overleaf refreshes it on its own:
+
+```
+SYNC_IGNORE="zotero.bib"
+```
+
+If local builds need the same file, link it into `tex/` under the same name (e.g. `ln -s ~/Google_Drive/references.bib tex/zotero.bib`) and add it to `.gitignore`.
 
 ## Conflicts
 
